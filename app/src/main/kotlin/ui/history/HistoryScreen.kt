@@ -53,14 +53,14 @@ class HistoryViewModel(private val repository: GymRepository) : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryScreen(onOpenSession: (String) -> Unit) {
+fun HistoryScreen(onOpenSession: (String) -> Unit, onStats: () -> Unit) {
     val container = appContainer()
     val vm: HistoryViewModel = viewModel(factory = viewModelFactory { initializer { HistoryViewModel(container.repository) } })
     val state by vm.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Histórico") }) },
+        topBar = { TopAppBar(title = { Text("Histórico") }, actions = { androidx.compose.material3.TextButton(onClick = onStats) { Text("Estatísticas") } }) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         val sessions = state

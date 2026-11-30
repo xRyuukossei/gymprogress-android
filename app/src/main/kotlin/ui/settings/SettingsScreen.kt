@@ -290,6 +290,7 @@ fun SettingsScreen() {
                 }
             }
 
+            CsvImportSection(container.repository)
             SectionTitle("Restauração")
             Button(
                 onClick = { confirmReimport = true },

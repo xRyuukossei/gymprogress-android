@@ -17,7 +17,12 @@ publicados em `gymprogress-android`; não modificam os outros dois repositórios
 
 A última versão da linha v1 é **1.0.6**, com **versionCode 14**. A tag correspondente é
 `v1.0.6`. O desenvolvimento da v2 parte desse fechamento em `codex/v2-development`.
-Esta branch começa em **2.0.0-dev**, versionCode **15**, sem mudanças funcionais adicionais.
+Esta branch contém a **2.0.0**, versionCode **15**. Abra **Histórico → Estatísticas**
+para consultar a atividade e a evolução das cargas por período. Em **Ajustes → Importar
+planilha**, salve o modelo CSV e confira os registros antes de confirmar. A coluna
+`musculo` precisa corresponder a um músculo cadastrado para cada exercício novo.
+Treinos e exercícios existentes são reutilizados pelo nome; conflitos cancelam o lote.
+As importações entram na fila normal de sincronização. O esquema Room continua na versão 1.
 Use a variante debug para experimentar a v2 com dados separados da instalação de produção.
 
 ## Organização

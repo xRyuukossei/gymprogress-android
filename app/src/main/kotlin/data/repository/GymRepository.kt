@@ -19,6 +19,7 @@ import br.com.ryuukossei.gymprogress.data.settings.SettingsStore
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -52,6 +53,47 @@ class GymRepository(
     private val onLocalChange: () -> Unit = {},
 ) {
     val dao = db.gymDao()
+
+    suspend fun importCsv(entries: List<CsvEntry>) {
+        transferMutex.withLock {
+            db.withTransaction {
+                val muscles = dao.observeTargetMuscles().first()
+                val workouts = dao.observeWorkouts().first().toMutableList()
+                val exercises = dao.observeExercises().first().toMutableList()
+                for (row in entries) {
+                    val same = exercises.filter { it.name.equals(row.exercise, true) }
+                    require(same.size <= 1) { "Linha ${row.line}: nome de exercício ambíguo." }
+                    val exercise = same.firstOrNull() ?: run {
+                        val muscle = requireNotNull(muscles.singleOrNull { it.name.equals(row.muscle, true) }) {
+                            "Linha ${row.line}: informe um músculo cadastrado para o novo exercício."
+                        }
+                        ExerciseEntity(newId(), row.exercise, null, true).also {
+                            dao.saveExercise(it, listOf(muscle.id))
+                            exercises.add(it)
+                        }
+                    }
+                    if (row.workout.isEmpty()) continue
+                    val matches = workouts.filter { it.name.equals(row.workout, true) }
+                    require(matches.size <= 1) { "Linha ${row.line}: nome de treino ambíguo." }
+                    val workout = matches.firstOrNull() ?: WorkoutEntity(newId(), row.workout, row.category, null, false, true).also {
+                        dao.upsertWorkout(it)
+                        workouts.add(it)
+                    }
+                    require(!workout.isArchived && row.category.equals(workout.category,true)) { "Linha ${row.line}: treino arquivado ou categoria diferente." }
+                    val planned = dao.activeWorkoutExercises(workout.publicId).filter { it.exercisePublicId == exercise.publicId }
+                    if (planned.isNotEmpty()) {
+                        require(planned.size == 1 && planned.single().let { it.sets == row.sets && it.weight == row.kg && it.restTimeSeconds == row.rest && it.repetitions == row.reps }) {
+                            "Linha ${row.line}: já existe outro planejamento para este exercício."
+                        }
+                        continue
+                    }
+                    dao.addWorkoutExercise(WorkoutExerciseEntity(newId(), workout.publicId, exercise.publicId,
+                        row.sets, row.reps, row.kg, row.rest, null, 0, null))
+                }
+            }
+        }
+        changed()
+    }
 
     /**
      * Versão dos dados: muda a cada gravação feita pelo app. As telas usam [observe] para

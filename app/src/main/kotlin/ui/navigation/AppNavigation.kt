@@ -55,7 +55,7 @@ private val tabs = listOf(
     Tab(Routes.HOME, "Início", R.drawable.ic_nav_home, listOf(Routes.HOME)),
     Tab(Routes.WORKOUTS, "Treinos", R.drawable.ic_nav_workouts, listOf(Routes.WORKOUTS, Routes.WORKOUT)),
     Tab(Routes.EXERCISES, "Exercícios", R.drawable.ic_nav_exercises, listOf(Routes.EXERCISES)),
-    Tab(Routes.HISTORY, "Histórico", R.drawable.ic_nav_history, listOf(Routes.HISTORY, Routes.SESSION, Routes.SUMMARY)),
+    Tab(Routes.HISTORY, "Histórico", R.drawable.ic_nav_history, listOf(Routes.HISTORY, Routes.SESSION, Routes.SUMMARY, "stats")),
     Tab(Routes.SETTINGS, "Ajustes", R.drawable.ic_nav_settings, listOf(Routes.SETTINGS)),
 )
 
@@ -143,7 +143,7 @@ fun MainNavigation(sessionToOpen: String? = null, onSessionOpened: () -> Unit = 
             }
             composable(Routes.EXERCISES) { ExercisesScreen() }
             composable(Routes.HISTORY) {
-                HistoryScreen(onOpenSession = { navController.navigate(Routes.session(it)) })
+                HistoryScreen(onOpenSession = { navController.navigate(Routes.session(it)) }, onStats = { navController.navigate("stats") })
             }
             composable(Routes.SESSION, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
                 SessionDetailScreen(
@@ -151,6 +151,7 @@ fun MainNavigation(sessionToOpen: String? = null, onSessionOpened: () -> Unit = 
                     onBack = { navController.popBackStack() },
                 )
             }
+            composable("stats") { br.com.ryuukossei.gymprogress.ui.history.StatsScreen { navController.popBackStack() } }
             composable(Routes.SETTINGS) { SettingsScreen() }
         }
     }

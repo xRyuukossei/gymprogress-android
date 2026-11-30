@@ -10,6 +10,18 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class GymDao {
+    @Query("""
+        SELECT s.publicId AS sessionId, s.startedAt, s.finishedAt,
+               e.publicId AS exerciseId, e.name AS exerciseName, ss.setNumber,
+               ss.performedRepetitions AS reps, ss.performedWeight AS weight
+        FROM sessions s LEFT JOIN session_sets ss ON ss.sessionPublicId = s.publicId
+        LEFT JOIN workout_exercises we ON we.publicId = ss.workoutExercisePublicId
+        LEFT JOIN exercises e ON e.publicId = we.exercisePublicId
+        WHERE s.finishedAt IS NOT NULL AND s.startedAt >= :start AND s.startedAt < :end
+        ORDER BY s.startedAt, s.publicId, ss.setNumber, ss.publicId
+    """)
+    abstract fun statistics(start: Long, end: Long): Flow<List<StatRow>>
+
 
     // ===== Leitura (telas) =====
 
